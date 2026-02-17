@@ -16,25 +16,18 @@ import {
 } from "../../src/core/state.js";
 import type { State } from "../../src/types/index.js";
 
-const TEST_STATE_DIR = join(homedir(), ".gauntlet");
+const GAUNTLET_DIR = join(homedir(), ".gauntlet");
+const STATE_FILE = join(GAUNTLET_DIR, "state.json");
 
 describe("state.ts", () => {
   beforeEach(async () => {
-    // Clean up test state before each test
-    try {
-      await fs.rm(TEST_STATE_DIR, { recursive: true, force: true });
-    } catch {
-      // Directory doesn't exist, that's fine
-    }
+    // Ensure directory exists and reset only the state file
+    await fs.mkdir(GAUNTLET_DIR, { recursive: true });
+    await fs.rm(STATE_FILE, { force: true });
   });
 
   afterEach(async () => {
-    // Clean up test state after each test
-    try {
-      await fs.rm(TEST_STATE_DIR, { recursive: true, force: true });
-    } catch {
-      // Directory doesn't exist, that's fine
-    }
+    await fs.rm(STATE_FILE, { force: true });
   });
 
   describe("loadState and saveState", () => {

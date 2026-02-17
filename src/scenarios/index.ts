@@ -4,7 +4,7 @@
 
 import { format } from "date-fns";
 import { SCENARIOS } from "./library.js";
-import { loadState, markScenarioUsed, isRecentlyUsedInState } from "../core/state.js";
+import { loadState, markScenarioUsed, updateLastSessionDate, isRecentlyUsedInState } from "../core/state.js";
 import type { Scenario, State } from "../types/index.js";
 
 /**
@@ -65,7 +65,6 @@ export async function selectScenario(
   // Mark scenario as used and update last session date (only if it's a new session today)
   if (isNew) {
     await markScenarioUsed(selectedScenario.id);
-    const { updateLastSessionDate } = await import("../core/state.js");
     await updateLastSessionDate(today);
   }
 

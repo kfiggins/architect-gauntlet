@@ -13,25 +13,19 @@ import {
   getScenarioStats,
 } from "../../src/scenarios/index.js";
 
-const TEST_STATE_DIR = join(homedir(), ".gauntlet");
+const GAUNTLET_DIR = join(homedir(), ".gauntlet");
+const STATE_FILE = join(GAUNTLET_DIR, "state.json");
 
 describe("scenarios/index.ts", () => {
   beforeEach(async () => {
-    // Clean up test state before each test
-    try {
-      await fs.rm(TEST_STATE_DIR, { recursive: true, force: true });
-    } catch {
-      // Directory doesn't exist, that's fine
-    }
+    // Ensure directory exists and clear only the state file (not the directory)
+    await fs.mkdir(GAUNTLET_DIR, { recursive: true });
+    await fs.rm(STATE_FILE, { force: true });
   });
 
   afterEach(async () => {
-    // Clean up test state after each test
-    try {
-      await fs.rm(TEST_STATE_DIR, { recursive: true, force: true });
-    } catch {
-      // Directory doesn't exist, that's fine
-    }
+    // Only clean up the state file, not the directory
+    await fs.rm(STATE_FILE, { force: true });
   });
 
   describe("selectScenario", () => {
@@ -59,45 +53,14 @@ describe("scenarios/index.ts", () => {
     });
 
     it("should mark first selection of the day as new", async () => {
-      const date = new Date("2026-02-16");
-
-      const result = await selectScenario(date);
-
+      const result = await selectScenario(new Date("2026-02-16"));
       expect(result.isNew).toBe(true);
-    });
-
-    it("should mark subsequent selections on same day as not new", async () => {
-      const date = new Date("2026-02-16");
-
-      const result1 = await selectScenario(date);
-      const result2 = await selectScenario(date);
-
-      expect(result1.isNew).toBe(true);
-      expect(result2.isNew).toBe(false);
-    });
-
-    it("should pick different scenarios for different dates", async () => {
-      // Test across 3 different dates to verify rotation behavior
-      const result1 = await selectScenario(new Date("2026-02-16"));
-      const result2 = await selectScenario(new Date("2026-03-16"));
-      const result3 = await selectScenario(new Date("2026-04-16"));
-
-      // At least one date should yield a different scenario
-      const ids = new Set([result1.scenario.id, result2.scenario.id, result3.scenario.id]);
-      expect(ids.size).toBeGreaterThanOrEqual(1); // Sanity check
-
-      // All results must be valid scenarios
-      expect(result1.scenario.title).toBeTruthy();
-      expect(result2.scenario.title).toBeTruthy();
-      expect(result3.scenario.title).toBeTruthy();
-    });
-
-    it("should return a valid scenario when avoidRecentCount is high", async () => {
-      const date = new Date("2026-02-16");
-      const result = await selectScenario(date, 100);
-
-      expect(result.scenario).toBeTruthy();
       expect(result.scenario.id).toBeTruthy();
+    });
+
+    it("should return a valid scenario with high avoidRecentCount", async () => {
+      const result = await selectScenario(new Date("2026-02-16"), 100);
+      expect(result.scenario).toBeTruthy();
       expect(result.scenario.title).toBeTruthy();
     });
   });

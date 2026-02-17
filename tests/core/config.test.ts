@@ -14,25 +14,18 @@ import {
 } from "../../src/core/config.js";
 import type { Config } from "../../src/types/index.js";
 
-const TEST_CONFIG_DIR = join(homedir(), ".gauntlet");
+const GAUNTLET_DIR = join(homedir(), ".gauntlet");
+const CONFIG_FILE = join(GAUNTLET_DIR, "config.json");
 
 describe("config.ts", () => {
   beforeEach(async () => {
-    // Clean up test config before each test
-    try {
-      await fs.rm(TEST_CONFIG_DIR, { recursive: true, force: true });
-    } catch {
-      // Directory doesn't exist, that's fine
-    }
+    // Ensure directory exists and reset only the config file
+    await fs.mkdir(GAUNTLET_DIR, { recursive: true });
+    await fs.rm(CONFIG_FILE, { force: true });
   });
 
   afterEach(async () => {
-    // Clean up test config after each test
-    try {
-      await fs.rm(TEST_CONFIG_DIR, { recursive: true, force: true });
-    } catch {
-      // Directory doesn't exist, that's fine
-    }
+    await fs.rm(CONFIG_FILE, { force: true });
   });
 
   describe("saveConfig and loadConfig", () => {

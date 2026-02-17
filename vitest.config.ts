@@ -6,5 +6,7 @@ export default defineConfig({
     sequence: {
       concurrent: false,
     },
+    // Pre-create shared directories before each test file
+    setupFiles: ["./tests/setup.ts"],
   },
 });

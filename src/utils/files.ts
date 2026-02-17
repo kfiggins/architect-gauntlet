@@ -62,7 +62,8 @@ export async function readFile(filePath: string): Promise<string> {
 }
 
 /**
- * Writes content to a file, creating parent directories if needed
+ * Writes content to a file, creating parent directories if needed.
+ * Retries once on ENOENT to handle rapid create/delete/create cycles on macOS APFS.
  *
  * @param filePath - Path to file
  * @param content - Content to write
@@ -73,8 +74,21 @@ export async function writeFile(
 ): Promise<void> {
   const expanded = expandTilde(filePath);
   const dir = resolve(expanded, "..");
-  await ensureDir(dir);
-  await fs.writeFile(expanded, content, "utf-8");
+
+  try {
+    await ensureDir(dir);
+    await fs.writeFile(expanded, content, "utf-8");
+  } catch (err) {
+    const nodeErr = err as NodeJS.ErrnoException;
+    if (nodeErr.code === "ENOENT") {
+      // Retry once: macOS APFS can have transient ENOENT after rapid dir ops
+      await new Promise((r) => setTimeout(r, 10));
+      await ensureDir(dir);
+      await fs.writeFile(expanded, content, "utf-8");
+    } else {
+      throw err;
+    }
+  }
 }
 
 /**

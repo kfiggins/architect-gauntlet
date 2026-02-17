@@ -97,7 +97,7 @@ export async function updateLastSessionDate(date: string): Promise<void> {
 }
 
 /**
- * Checks if a scenario was recently used
+ * Checks if a scenario was recently used (async version that loads state)
  *
  * @param scenarioId - Scenario ID to check
  * @param withinLast - Number of recent scenarios to check (default: 10)
@@ -108,6 +108,23 @@ export async function wasRecentlyUsed(
   withinLast = 10
 ): Promise<boolean> {
   const state = await loadState();
+  return isRecentlyUsedInState(state, scenarioId, withinLast);
+}
+
+/**
+ * Pure function: checks if scenario was recently used given a state object
+ * Use this when you already have state loaded to avoid redundant file reads
+ *
+ * @param state - Already-loaded state
+ * @param scenarioId - Scenario ID to check
+ * @param withinLast - Number of recent scenarios to check (default: 10)
+ * @returns True if scenario was used recently
+ */
+export function isRecentlyUsedInState(
+  state: State,
+  scenarioId: string,
+  withinLast = 10
+): boolean {
   const recent = state.used_scenario_ids.slice(0, withinLast);
   return recent.includes(scenarioId);
 }

@@ -33,15 +33,7 @@ export function expandTilde(filepath: string): string {
  */
 export async function ensureDir(dirPath: string): Promise<void> {
   const expanded = expandTilde(dirPath);
-  try {
-    await fs.mkdir(expanded, { recursive: true });
-  } catch (error) {
-    // Directory might already exist, check if it's actually a directory
-    const stat = await fs.stat(expanded);
-    if (!stat.isDirectory()) {
-      throw new Error(`Path exists but is not a directory: ${expanded}`);
-    }
-  }
+  await fs.mkdir(expanded, { recursive: true });
 }
 
 /**
